@@ -1,0 +1,1246 @@
+// Current language (default: English)
+let currentLang = 'en';
+
+// Combine translations from separate files
+const translations = {
+    en: translationsEn,
+    ar: translationsAr
+};
+
+// Menu items data with images, descriptions, and AED prices
+// Prices converted to AED (approximate conversion)
+const menuData = {
+    'coffee-bottle': [
+        { name: 'White Cold Brew', nameAr: 'وايت كولد بريو', price: '130 AED', description: 'Creamy cold brew with milk, smooth and refreshing', descriptionAr: 'قهوة باردة كريمية مع الحليب ومنعشة', image: 'images/coffee-bottle/WhiteColdBrewBottle.png' },
+        { name: 'Cold Brew', nameAr: 'كولد بريو', price: '120 AED', description: 'Smooth cold brew coffee, steeped for maximum flavor', descriptionAr: 'قهوة باردة، منقوعة لأقصى نكهة', image: 'images/coffee-bottle/ColdBrewBottle.png' },
+        { name: 'Spanish Latte', nameAr: 'لاتيه إسباني', price: '100 AED', description: 'Espresso with sweetened condensed milk, rich and smooth', descriptionAr: 'إسبريسو مع حليب محلى مكثف وغني', image: 'images/coffee-bottle/SpanishLatteBottle.png' },
+        { name: 'Hibiscus', nameAr: 'كركديه', price: '100 AED', description: 'Refreshing hibiscus drink, tangy and fruity', descriptionAr: 'مشروب كركديه منعش، منعش وفاكهي', image: 'images/coffee-bottle/HibiscusBottle.png' }
+    ],
+    'other': [
+        {
+            name: 'Ice Tea Lemon',
+            nameAr: 'شاي مثلج بالليمون',
+            price: '25.00 AED',
+            description: 'Refreshing iced tea with a zesty lemon flavor',
+            descriptionAr: 'شاي مثلج منعش بنكهة الليمون المنعشة',
+            image: 'images/other/IceTeaLemonother.png'
+        },
+        {
+            name: 'Peach Iced Tea',
+            nameAr: 'شاي مثلج بالخوخ',
+            price: '25.00 AED',
+            description: 'Chilled iced tea infused with sweet peach flavor',
+            descriptionAr: 'شاي مثلج بارد بنكهة الخوخ الحلوة',
+            image: 'images/other/PeachIcedTeaother.png'
+        },
+        {
+            name: 'Dark Hot Chocolate',
+            nameAr: 'شوكولاتة ساخنة داكنة',
+            price: '29.00 AED',
+            description: 'Rich and creamy dark hot chocolate',
+            descriptionAr: 'شوكولاتة ساخنة داكنة غنية وكريمية',
+            image: 'images/other/DarkHotChocolateother.png'
+        }
+    ],
+
+    'desert': [
+        { name: 'Cookies', nameAr: 'كوكيز', price: '15 AED', description: 'Freshly baked cookies, crispy and delicious', descriptionAr: 'كوكيز مخبوزة طازجة ومقرمشة', image: 'images/desert/CookiesDESERT.png' },
+        { name: 'Pistachio Molten', nameAr: 'بستاشيو مولتن', price: '26 AED', description: 'Warm pistachio molten cake with gooey center', descriptionAr: 'كعكة بستاشيو دافئة مع مركز كريمي', image: 'images/desert/PistachioMoltenDESERT.png' },
+        { name: 'San Sebastian', nameAr: 'سان سيباستيان', price: '28 AED', description: 'Traditional Basque cheesecake, creamy and rich', descriptionAr: 'كعكة جبن باسكية تقليدية، كريمية وغنية', image: 'images/desert/SanSebastianDESERT.png' },
+        { name: 'Chocolate Molten', nameAr: 'شوكولاتة مولتن', price: '26 AED', description: 'Warm chocolate molten cake with flowing center', descriptionAr: 'كعكة شوكولاتة دافئة مع مركز سائل', image: 'images/desert/ChocolateMoltenDESERT.png' },
+        { name: 'E22 Tiramisu', nameAr: 'E22 تيراميسو', price: '15 AED', description: 'Classic Italian tiramisu with coffee and mascarpone', descriptionAr: 'تيراميسو إيطالي كلاسيكي مع القهوة والمسكربون', image: 'images/desert/E22TiramisuDESERT.png' },
+        { name: 'Affogato Sandwich', nameAr: 'أفوجاتو ساندويتش', price: '21 AED', description: 'Ice cream sandwich with espresso, indulgent treat', descriptionAr: 'ساندويتش آيس كريم مع إسبريسو، متعة فاخرة', image: 'images/desert/AffogatoSandwichDESERT.png' },
+        { name: 'Banana Pudding', nameAr: 'بودينج الموز', price: '29 AED', description: 'Creamy banana pudding with vanilla wafers', descriptionAr: 'بودينج موز كريمي مع رقائق الفانيليا', image: 'images/desert/BananaPuddingDESERT.png' },
+        { name: 'Bear Mousse', nameAr: 'موس الدب', price: '27 AED', description: 'Rich chocolate mousse dessert, light and airy', descriptionAr: 'حلوى موس شوكولاتة غنية وخفيفة', image: 'images/desert/BearMousseDESERT.png' },
+        { name: 'Latte Pudding', nameAr: 'بودينج اللاتيه', price: '29 AED', description: 'Coffee-flavored pudding with latte essence', descriptionAr: 'بودينج بنكهة القهوة مع جوهر اللاتيه', image: 'images/desert/LattePuddingDESERT.png' },
+        { name: 'Coconut Nutella cake', nameAr: 'كعكة جوز الهند والنوتيلا', price: '29 AED', description: 'Decadent cake with coconut and Nutella layers', descriptionAr: 'كعكة فاخرة مع طبقات جوز الهند والنوتيلا', image: 'images/desert/CoconutNutellacakeDESERT.png' }
+    ],
+    'milkshake-mojito': [
+        // Milkshakes
+        {
+            name: 'Lotus Milkshake',
+            nameAr: 'ميلك شيك اللوتس',
+            price: '28.00 AED',
+            description: 'Delicious Lotus flavored milkshake, creamy and sweet',
+            descriptionAr: 'ميلك شيك بنكهة اللوتس لذيذ، كريمي وحلو',
+            image: 'images/milkshake/LOTUSMILKSHAKESMilkshakemojito.png'
+        },
+        {
+            name: 'Mango Milkshake',
+            nameAr: 'ميلك شيك المانجو',
+            price: '31.00 AED',
+            description: 'Fresh and fruity mango milkshake',
+            descriptionAr: 'ميلك شيك مانجو طازج وفاكهي',
+            image: 'images/milkshake/MANGOMILKSHAKESMilkshakemojito.png'
+        },
+        {
+            name: 'Oreo Milkshake',
+            nameAr: 'ميلك شيك الأوريو',
+            price: '28.00 AED',
+            description: 'Classic Oreo milkshake with whipped cream',
+            descriptionAr: 'ميلك شيك أوريو كلاسيكي مع كريمة مخفوقة',
+            image: 'images/milkshake/OREOMILKSHAKESMilkshakemojito.png'
+        },
+        {
+            name: 'Strawberry Milkshake',
+            nameAr: 'ميلك شيك الفراولة',
+            price: '31.00 AED',
+            description: 'Fresh strawberry milkshake, fruity and refreshing',
+            descriptionAr: 'ميلك شيك فراولة طازج، فاكهي ومنعش',
+            image: 'images/milkshake/StrawberryMilkshakeMilkshakemojito.png'
+        },
+        {
+            name: 'Matcha Protein Shake',
+            nameAr: 'مشروب بروتين ماتشا',
+            price: '37.00 AED',
+            description: 'Healthy protein shake with matcha flavor',
+            descriptionAr: 'مشروب بروتين صحي بنكهة الماتشا',
+            image: 'images/milkshake/MATCHAPROTEINSHAKEMilkshakemojito.png'
+        },
+        {
+            name: 'Classic Protein Shake',
+            nameAr: 'مشروب بروتين كلاسيكي',
+            price: '35.00 AED',
+            description: 'Traditional protein shake, smooth and nourishing',
+            descriptionAr: 'مشروب بروتين تقليدي، ناعم ومغذي',
+            image: 'images/milkshake/CLASSICPROTEINSHAKEMilkshakemojito.png'
+        },
+
+            {
+        name: 'Vanilla Milkshake',
+        nameAr: 'ميلك شيك الفانيليا',
+        price: '28.00 AED',
+        description: 'Creamy vanilla milkshake, classic and smooth',
+        descriptionAr: 'ميلك شيك الفانيليا كريمي وكلاسيكي',
+        image: 'images/cold-coffee/VanillaMilkshakeColdCoffee.png'
+    },
+
+        // Mojitos
+        {
+            name: 'Passion Fruit Mojito',
+            nameAr: 'موهيتو فواكه العاطفة',
+            price: '21.00 AED',
+            description: 'Exotic passion fruit mojito, refreshing and sweet',
+            descriptionAr: 'موهيتو فواكه العاطفة الغريبة، منعش وحلو',
+            image: 'images/mojito/PASSIONFRUITMOJITOMilkshakemojito.png'
+        },
+        {
+            name: 'Strawberry Mojito',
+            nameAr: 'موهيتو الفراولة',
+            price: '21.00 AED',
+            description: 'Sweet and fruity strawberry mojito',
+            descriptionAr: 'موهيتو فراولة حلو وفاكهي',
+            image: 'images/mojito/STRWBERRYMOJITOMilkshakemojito.png'
+        },
+        {
+            name: 'Classic Mojito',
+            nameAr: 'موهيتو كلاسيكي',
+            price: '21.00 AED',
+            description: 'Traditional mojito with fresh mint and lime',
+            descriptionAr: 'موهيتو تقليدي مع النعناع الطازج والليمون',
+            image: 'images/mojito/CLASSICMOJITOMilkshakemojito.png'
+        },
+        {
+            name: 'Blueberry Mojito',
+            nameAr: 'موهيتو التوت الأزرق',
+            price: '21.00 AED',
+            description: 'Refreshing blueberry mojito with a fruity twist',
+            descriptionAr: 'موهيتو التوت الأزرق المنعش مع لمسة فاكهية',
+            image: 'images/mojito/BLUEBERRYMOJITOMilkshakemojito.png'
+        },
+        {
+            name: 'Electronic Mojito',
+            nameAr: 'موهيتو إلكتروني',
+            price: '21.00 AED',
+            description: 'Unique mojito with a modern twist',
+            descriptionAr: 'موهيتو فريد مع لمسة عصرية',
+            image: 'images/mojito/ELECTRONICMOJITOMilkshakemojito.png'
+        }
+    ],
+
+    'ice-cream': [
+        {
+            name: 'ICE CREAM',
+            nameAr: 'آيس كريم',
+            price: '12.00 AED',
+            description: 'Classic ice cream, smooth and creamy',
+            descriptionAr: 'آيس كريم كلاسيكي وكريمي',
+            image: 'images/ice-cream/ICECREAMIcecream.png'
+        },
+        {
+            name: 'Affogato',
+            nameAr: 'أفوغاتو',
+            price: '21.00 AED',
+            description: 'Vanilla ice cream topped with espresso shot',
+            descriptionAr: 'آيس كريم فانيليا مع جرعة من الإسبريسو',
+            image: 'images/ice-cream/AffogatoIcecream.png'
+        },
+        {
+            name: 'Triple X',
+            nameAr: 'تريبل إكس',
+            price: '31.00 AED',
+            description: 'Decadent triple flavor ice cream',
+            descriptionAr: 'آيس كريم غني بثلاث نكهات مختلفة',
+            image: 'images/ice-cream/TripleXIcecream.png'
+        },
+        {
+            name: 'Acai',
+            nameAr: 'أساي',
+            price: '36.00 AED',
+            description: 'Refreshing acai berry ice cream, healthy and fruity',
+            descriptionAr: 'آيس كريم توت الأساي منعش، صحي وفاكهي',
+            image: 'images/ice-cream/AcaiIcecream.png'
+        }
+    ],
+
+    'breakfast': [
+        {
+            name: 'Halloumi Eggs Sandwich',
+            nameAr: 'ساندويتش البيض والجبن الحلومي',
+            price: '28.00 AED',
+            description: 'Hearty sandwich with halloumi cheese and eggs',
+            descriptionAr: 'ساندويتش شهي مع جبن الحلومي والبيض',
+            image: 'images/breakfast/HalloumiEggsSandwichBreakfast.png'
+        },
+        {
+            name: 'Cheese Croissant',
+            nameAr: 'كرواسون بالجبن',
+            price: '16.00 AED',
+            description: 'Buttery croissant filled with cheese',
+            descriptionAr: 'كرواسون زبدي محشو بالجبن',
+            image: 'images/breakfast/CheeseCroissantBreakfast.png'
+        },
+        {
+            name: 'Zaatar Croissant',
+            nameAr: 'كرواسون بالزعتر',
+            price: '15.00 AED',
+            description: 'Flaky croissant with classic zaatar filling',
+            descriptionAr: 'كرواسون مقرمش محشو بالزعتر الكلاسيكي',
+            image: 'images/breakfast/ZaatarCroissantBreakfast.png'
+        },
+        {
+            name: 'Pistachio Croissant',
+            nameAr: 'كرواسون بالفستق',
+            price: '14.00 AED',
+            description: 'Flaky croissant with pistachio filling',
+            descriptionAr: 'كرواسون مقرمش محشو بالفستق',
+            image: 'images/breakfast/PistachioCroissantBreakfast.png'
+        },
+        {
+            name: 'Chocolate Croissant',
+            nameAr: 'كرواسون بالشوكولاتة',
+            price: '14.00 AED',
+            description: 'Buttery croissant filled with chocolate',
+            descriptionAr: 'كرواسون زبدي محشو بالشوكولاتة',
+            image: 'images/breakfast/ChocolateCroissantBreakfast.png'
+        }
+    ],
+
+    'special': [
+        {
+            name: 'Hibiscus',
+            nameAr: 'كركديه',
+            price: '25.00 AED',
+            description: 'Refreshing hibiscus drink, floral and tangy',
+            descriptionAr: 'مشروب كركديه منعش، زهري وحامض قليلاً',
+            image: 'images/special/HibiscusSpecial.png'
+        },
+        {
+            name: 'Acai Smoothie',
+            nameAr: 'سموذي الأساي',
+            price: '34.00 AED',
+            description: 'Healthy acai berry smoothie, fruity and refreshing',
+            descriptionAr: 'سموذي توت الأساي الصحي، فاكهي ومنعش',
+            image: 'images/special/AcaiSmoothieSpecial.png'
+        },
+        {
+            name: 'Pistachio',
+            nameAr: 'فستق',
+            price: '31.00 AED',
+            description: 'Creamy pistachio drink, rich and nutty',
+            descriptionAr: 'مشروب الفستق الكريمي، غني ومذاقه مكسرات',
+            image: 'images/special/PistachioSpecial.png'
+        },
+        {
+            name: 'Mango & Acai Smoothie',
+            nameAr: 'سموذي المانجو والأساي',
+            price: '36.00 AED',
+            description: 'Tropical mango blended with acai, sweet and healthy',
+            descriptionAr: 'سموذي المانجو الاستوائي ممزوج مع الأساي، حلو وصحي',
+            image: 'images/special/MangoAcaiSmoothieSpecial.png'
+        },
+        {
+            name: 'E22 Frappe',
+            nameAr: 'E22 فرابيه',
+            price: '26.00 AED',
+            description: 'Iced blended coffee with our signature flavors',
+            descriptionAr: 'قهوة مثلجة مخلوطة بنكهاتنا المميزة',
+            image: 'images/special/E22FrappeSpecial.png'
+        },
+        {
+            name: 'Matcha Frappe',
+            nameAr: 'فرابيه ماتشا',
+            price: '29.00 AED',
+            description: 'Iced blended matcha with milk, smooth and refreshing',
+            descriptionAr: 'فرابيه ماتشا مثلج مع الحليب، سلس ومنعش',
+            image: 'images/special/MatchaFrappeSpecial.png'
+        },
+        {
+            name: 'E22 Mocha',
+            nameAr: 'E22 موكا',
+            price: '26.00 AED',
+            description: 'Premium mocha with espresso and dark chocolate',
+            descriptionAr: 'موكا فاخر مع الإسبريسو والشوكولاتة الداكنة',
+            image: 'images/special/E22MochaSpecial.png'
+        }
+    ],
+
+    'hot-coffee': [
+        {
+            name: 'Red Velvet Latte',
+            nameAr: 'لاتيه ريد فلفت',
+            price: '27.00 AED',
+            description: 'Creamy latte with red velvet flavor',
+            descriptionAr: 'لاتيه كريمي بنكهة ريد فلفت',
+            image: 'images/hot-coffee/RedVelvetLatteHotCoffee.png'
+        },
+        {
+            name: 'Hot Spanish Latte',
+            nameAr: 'سبانيش لاتيه ساخن',
+            price: '27.00 AED',
+            description: 'Espresso with steamed milk and caramel, sweet and smooth',
+            descriptionAr: 'إسبريسو مع حليب مبخر والكراميل، حلو وسلس',
+            image: 'images/hot-coffee/HotSpanishLatteHotCoffee.png'
+        },
+        {
+            name: 'Latte',
+            nameAr: 'لاتيه',
+            price: '25.00 AED',
+            description: 'Espresso with steamed milk, creamy and smooth',
+            descriptionAr: 'إسبريسو مع حليب مبخر وكريمي',
+            image: 'images/hot-coffee/LatteHotCoffee.png'
+        },
+        {
+            name: 'Cappuccino',
+            nameAr: 'كابتشينو',
+            price: '25.00 AED',
+            description: 'Equal parts espresso, steamed milk, and foam, perfectly layered',
+            descriptionAr: 'أجزاء متساوية من الإسبريسو والحليب المبخر والرغوة، متدرجة بشكل مثالي',
+            image: 'images/hot-coffee/CappuccinoHotCoffee.png'
+        },
+        {
+            name: 'Flat White',
+            nameAr: 'فلات وايت',
+            price: '25.00 AED',
+            description: 'Espresso with microfoam milk, smooth and rich',
+            descriptionAr: 'إسبريسو مع حليب مخملي، سلس وغني',
+            image: 'images/hot-coffee/FlatWhiteHotCoffee.png'
+        },
+        {
+            name: 'Cortado',
+            nameAr: 'كورتادو',
+            price: '24.00 AED',
+            description: 'Espresso with a small amount of steamed milk',
+            descriptionAr: 'إسبريسو مع كمية صغيرة من الحليب المبخر',
+            image: 'images/hot-coffee/CortadoHotCoffee.png'
+        },
+        {
+            name: 'Piccolo',
+            nameAr: 'بيكولو',
+            price: '21.00 AED',
+            description: 'Small, strong espresso with a touch of milk',
+            descriptionAr: 'إسبريسو صغير وقوي مع قليل من الحليب',
+            image: 'images/hot-coffee/PiccoloHotCoffee.png'
+        },
+        {
+            name: 'Matcha Latte',
+            nameAr: 'لاتيه ماتشا',
+            price: '29.00 AED',
+            description: 'Iced or hot matcha with steamed milk, smooth and vibrant',
+            descriptionAr: 'لاتيه ماتشا ساخن أو مثلج مع الحليب المبخر، سلس ومنعش',
+            image: 'images/hot-coffee/MatchaLatteHotCoffee.png'
+        }
+    ],
+
+'cold-coffee': [
+    {
+        name: 'Rose Latte',
+        nameAr: 'لاتيه الورد',
+        price: '27.00 AED',
+        description: 'Iced latte rose flavor',
+        descriptionAr: 'لاتيه مثلج بنكهات الورد',
+        image: 'images/cold-coffee/RoseLatteColdCoffee.png'
+    },
+    {
+        name: 'V60 Cold',
+        nameAr: 'V60 بارد',
+        price: '31.00 AED',
+        description: 'Specialty pour-over coffee served cold',
+        descriptionAr: 'قهوة مفلترة مميزة تقدم باردة',
+        image: 'images/cold-coffee/V60ColdColdCoffee.png'
+    },
+    {
+        name: 'Ice Americano',
+        nameAr: 'أمريكانو مثلج',
+        price: '19.00 AED',
+        description: 'Espresso over ice with water, refreshing and bold',
+        descriptionAr: 'إسبريسو على الثلج مع الماء، منعش وجريء',
+        image: 'images/cold-coffee/IceAmericanoColdCoffee.png'
+    },
+    {
+        name: 'The Eagle',
+        nameAr: 'ذا إيجل',
+        price: '31.00 AED',
+        description: 'Signature iced coffee blend with intense flavor',
+        descriptionAr: 'خليط القهوة المثلجة المميز بنكهات قوية',
+        image: 'images/cold-coffee/TheEagleColdCoffee.png'
+    },
+    {
+        name: 'Crema Brulee',
+        nameAr: 'كريما بروليه',
+        price: '26.00 AED',
+        description: 'Iced coffee with creamy brulee topping, sweet and rich',
+        descriptionAr: 'قهوة مثلجة مع طبقة كريمية من البروليه، حلوة وغنية',
+        image: 'images/cold-coffee/CremaBruleeColdCoffee.png'
+    },
+    {
+        name: 'Cold Brew',
+        nameAr: 'قهوة باردة',
+        price: '29.00 AED',
+        description: 'Slow-steeped coffee, smooth and less acidic',
+        descriptionAr: 'قهوة منقوعة ببطء وأقل حموضة',
+        image: 'images/cold-coffee/ColdBrewColdCoffee.png'
+    },
+    {
+        name: 'Ice Latte',
+        nameAr: 'لاتيه مثلج',
+        price: '25.00 AED',
+        description: 'Espresso with cold milk over ice, smooth and creamy',
+        descriptionAr: 'إسبريسو مع حليب بارد على الثلج وكريمي',
+        image: 'images/cold-coffee/IceLatteColdCoffee.png'
+    },
+    {
+        name: 'Pistachio Latte',
+        nameAr: 'لاتيه الفستق',
+        price: '27.00 AED',
+        description: 'Espresso with pistachio flavor and cold milk',
+        descriptionAr: 'لاتيه مع نكهة الفستق وحليب بارد',
+        image: 'images/cold-coffee/PistachioLatteColdCoffee.png'
+    },
+    {
+        name: 'Caramel Latte',
+        nameAr: 'لاتيه الكراميل',
+        price: '27.00 AED',
+        description: 'Espresso with caramel syrup and cold milk',
+        descriptionAr: 'لاتيه مع شراب الكراميل وحليب بارد',
+        image: 'images/cold-coffee/CaramelLatteColdCoffee.png'
+    },
+    {
+        name: 'White Mocha Latte',
+        nameAr: 'لاتيه وايت موكا',
+        price: '27.00 AED',
+        description: 'Espresso with white chocolate and cold milk',
+        descriptionAr: 'لاتيه مع الشوكولاتة البيضاء وحليب بارد',
+        image: 'images/cold-coffee/WhiteMochaLatteColdCoffee.png'
+    },
+    {
+        name: 'Dates Latte',
+        nameAr: 'لاتيه التمر',
+        price: '27.00 AED',
+        description: 'Espresso with dates syrup and cold milk',
+        descriptionAr: 'لاتيه مع شراب التمر وحليب بارد',
+        image: 'images/cold-coffee/DatesLatteColdCoffee.png'
+    },
+    {
+        name: 'Spanish Latte',
+        nameAr: 'سبانيش لاتيه',
+        price: '27.00 AED',
+        description: 'Espresso with condensed milk and cold milk over ice',
+        descriptionAr: 'لاتيه مع الحليب المكثف وحليب بارد مع الثلج',
+        image: 'images/cold-coffee/SpanishLatteColdCoffee.png'
+    }
+],
+
+'black-coffee': [
+    {
+        name: 'Double Espresso',
+        nameAr: 'إسبريسو مزدوج',
+        price: '17.00 AED',
+        description: 'Double shot of espresso, extra strong and bold',
+        descriptionAr: 'جرعتان من الإسبريسو، قوي جداً وجريء',
+        image: 'images/black-coffee/DoubleEspressoBlackCoffee.png'
+    },
+    {
+        name: 'Americano',
+        nameAr: 'أمريكانو',
+        price: '19.00 AED',
+        description: 'Espresso with hot water, smooth and balanced',
+        descriptionAr: 'إسبريسو مع ماء ساخن ومتوازن',
+        image: 'images/black-coffee/AmericanoBlackCoffee.png'
+    },
+    {
+        name: 'V60',
+        nameAr: 'V60',
+        price: '31.00 AED',
+        description: 'Specialty pour-over coffee with rich aroma',
+        descriptionAr: 'قهوة مفلترة مميزة بنكهة غنية وعطرية',
+        image: 'images/black-coffee/V60BlackCoffee.png'
+    },
+    {
+        name: 'Chemex',
+        nameAr: 'كيمكس',
+        price: '31.00 AED',
+        description: 'Smooth pour-over coffee brewed in a Chemex',
+        descriptionAr: 'قهوة مفلترة سلسة مخمرة بطريقة كيمكس',
+        image: 'images/black-coffee/ChemexBlackCoffee.png'
+    }
+],
+
+'filter-coffee': [
+    {
+        name: 'V60 Ethiopia',
+        nameAr: 'V60 إثيوبيا',
+        price: '32.00 AED',
+        description: 'Mango, blueberry, dark plum, mandarine',
+        descriptionAr: 'مانجو، توت أزرق، برقوق داكن، يوسفي',
+        image: 'images/black-coffee/V60BlackCoffee.png'
+    },
+    {
+        name: 'V60 Tabaco',
+        nameAr: 'V60 تباكو',
+        price: '37.00 AED',
+        description: 'Rich and bold tobacco notes',
+        descriptionAr: 'نكهات تبغ غنية وجريئة',
+        image: 'images/black-coffee/V60BlackCoffee.png'
+    },
+    {
+        name: 'V60 Yemen',
+        nameAr: 'V60 اليمن',
+        price: '60.00 AED',
+        description: 'Strawberry, peach and black tea with bergamot, milk chocolate',
+        descriptionAr: 'فراولة، خوخ وشاي أسود مع برغموت، شوكولاتة بالحليب',
+        image: 'images/black-coffee/V60BlackCoffee.png'
+    },
+    {
+        name: 'V60 Cheese Cake',
+        nameAr: 'V60 تشيز كيك',
+        price: '37.00 AED',
+        description: 'Creamy cheesecake flavor notes',
+        descriptionAr: 'نكهات كعكة الجبن الكريمية',
+        image: 'images/black-coffee/V60BlackCoffee.png'
+    },
+    {
+        name: 'V60 Banana Pudding',
+        nameAr: 'V60 بودينج الموز',
+        price: '37.00 AED',
+        description: 'Sweet banana pudding essence',
+        descriptionAr: 'جوهر بودينج الموز الحلو',
+        image: 'images/black-coffee/V60BlackCoffee.png'
+    },
+    {
+        name: 'V60 Costa Rica',
+        nameAr: 'V60 كوستا ريكا',
+        price: '37.00 AED',
+        description: 'Plum, molasses, cherry, bakers chocolate',
+        descriptionAr: 'برقوق، دبس، كرز، شوكولاتة الخباز',
+        image: 'images/black-coffee/V60BlackCoffee.png'
+    },
+    {
+        name: 'V60 Coconut X Peach',
+        nameAr: 'V60 جوز الهند والخوخ',
+        price: '37.00 AED',
+        description: 'Sweet, nutty and creamy with tropical essence, hint of peach',
+        descriptionAr: 'حلو، مكسراتي وكريمي مع جوهر استوائي، لمسة من الخوخ',
+        image: 'images/black-coffee/V60BlackCoffee.png'
+    },
+    {
+        name: 'V60 Colombia',
+        nameAr: 'V60 كولومبيا',
+        price: '35.00 AED',
+        description: 'Peach, cherry, red grapes, dark honey, pineapple',
+        descriptionAr: 'خوخ، كرز، عنب أحمر، عسل داكن، أناناس',
+        image: 'images/black-coffee/V60BlackCoffee.png'
+    }
+],
+
+};
+
+// Category titles mapping
+const categoryTitles = {
+    en: {
+        'coffee-bottle': 'Coffee Bottle',
+        'other': 'Other',
+        'desert': 'Dessert',
+        'milkshake-mojito': 'Milkshake & Mojito',
+        'ice-cream': 'Ice Cream',
+        'breakfast': 'Breakfast',
+        'special': 'E22 Special',
+        'hot-coffee': 'Hot Coffee',
+        'cold-coffee': 'Cold Coffee',
+        'black-coffee': 'Black Coffee',
+        'filter-coffee': 'Filter Coffee'
+    },
+    ar: {
+        'coffee-bottle': 'قهوة في زجاجة',
+        'other': 'أخرى',
+        'desert': 'حلويات',
+        'milkshake-mojito': 'ميلك شيك و موهيتو',
+        'ice-cream': 'آيس كريم',
+        'breakfast': 'إفطار',
+        'special': 'E22 خاص',
+        'hot-coffee': 'قهوة ساخنة',
+        'cold-coffee': 'قهوة باردة',
+        'black-coffee': 'قهوة سوداء',
+        'filter-coffee': 'قهوة مُفلترة'
+    }
+};
+
+// Get DOM elements
+const modal = document.getElementById('itemModal');
+const modalTitle = document.getElementById('modalCategoryTitle');
+const itemsList = document.getElementById('itemsList');
+const closeBtn = document.querySelector('.modal-close');
+const langSwitcher = document.getElementById('langSwitcher');
+const htmlElement = document.documentElement;
+const lightbox = document.getElementById('imageLightbox');
+const lightboxImage = document.getElementById('lightboxImage');
+const lightboxClose = document.querySelector('.lightbox-close');
+const searchInput = document.getElementById('searchInput');
+const searchClear = document.getElementById('searchClear');
+
+// Initialize language from localStorage or default to English
+function initLanguage() {
+    const savedLang = localStorage.getItem('language') || 'en';
+    setLanguage(savedLang);
+}
+
+// Set language function
+function setLanguage(lang) {
+    currentLang = lang;
+    localStorage.setItem('language', lang);
+
+    // Update HTML attributes
+    htmlElement.lang = lang;
+    htmlElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+
+    // Update language switcher text
+    langSwitcher.querySelector('.lang-text').textContent = lang === 'ar' ? 'English' : 'العربية';
+
+    // Update search placeholder
+    if (searchInput) {
+        const placeholder = lang === 'ar' ? searchInput.getAttribute('data-placeholder-ar') : searchInput.getAttribute('data-placeholder-en');
+        searchInput.placeholder = placeholder;
+    }
+
+    // Update all translatable elements
+    document.querySelectorAll('[data-translate]').forEach(element => {
+        const key = element.getAttribute('data-translate');
+        if (translations[lang] && translations[lang][key]) {
+            element.textContent = translations[lang][key];
+        }
+    });
+
+    // Update menu items text
+    updateMenuItemsText();
+}
+
+// Get item count for a category
+function getCategoryItemCount(category) {
+    if (menuData[category] && Array.isArray(menuData[category])) {
+        return menuData[category].length;
+    }
+    return 0;
+}
+
+// Update menu items text based on current language
+function updateMenuItemsText() {
+    document.querySelectorAll('.menu-item').forEach(item => {
+        const category = item.getAttribute('data-category');
+        const textElement = item.querySelector('.menu-text');
+        const key = category.replace('-', '').replace('milkshake', 'milkshake').replace('mojito', 'mojito');
+
+        let translationKey = '';
+        switch (category) {
+            case 'coffee-bottle': translationKey = 'coffeeBottle'; break;
+            case 'other': translationKey = 'other'; break;
+            case 'desert': translationKey = 'desert'; break;
+            case 'milkshake-mojito': translationKey = 'milkshakeMojito'; break;
+            case 'ice-cream': translationKey = 'iceCream'; break;
+            case 'breakfast': translationKey = 'breakfast'; break;
+            case 'special': translationKey = 'special'; break;
+            case 'hot-coffee': translationKey = 'hotCoffee'; break;
+            case 'cold-coffee': translationKey = 'coldCoffee'; break;
+            case 'black-coffee': translationKey = 'blackCoffee'; break;
+            case 'filter-coffee': translationKey = 'filterCoffee'; break;
+        }
+
+        if (translations[currentLang] && translations[currentLang][translationKey]) {
+            const itemCount = getCategoryItemCount(category);
+            // Update text and count
+            const countSpan = textElement.querySelector('.item-count');
+            if (countSpan) {
+                textElement.innerHTML = translations[currentLang][translationKey] + '<span class="item-count">' + itemCount + '</span>';
+            } else {
+                textElement.innerHTML = translations[currentLang][translationKey] + '<span class="item-count">' + itemCount + '</span>';
+            }
+        }
+    });
+}
+
+// Initialize item counts for all menu items
+function initializeItemCounts() {
+    document.querySelectorAll('.menu-item').forEach(item => {
+        const category = item.getAttribute('data-category');
+        const textElement = item.querySelector('.menu-text');
+        if (textElement) {
+            const itemCount = getCategoryItemCount(category);
+            // Check if count span already exists
+            if (!textElement.querySelector('.item-count')) {
+                const countSpan = document.createElement('span');
+                countSpan.className = 'item-count';
+                countSpan.textContent = itemCount;
+                textElement.appendChild(countSpan);
+            } else {
+                textElement.querySelector('.item-count').textContent = itemCount;
+            }
+        }
+    });
+}
+
+// Language switcher event
+langSwitcher.addEventListener('click', () => {
+    const newLang = currentLang === 'en' ? 'ar' : 'en';
+    setLanguage(newLang);
+});
+
+// Get all menu items - will be initialized in DOMContentLoaded
+let menuItems = null;
+
+// Show modal function
+function showModal(category) {
+    let items = menuData[category] || [];
+    const title = categoryTitles[currentLang][category] || category;
+
+    // Preload images for this category if not already loaded
+    items.forEach(item => {
+        if (item.image && !imageCache.has(item.image)) {
+            preloadImage(item.image);
+        }
+    });
+
+    // Sort items alphabetically by name
+    items = [...items].sort((a, b) => {
+        const nameA = currentLang === 'ar' ? a.nameAr : a.name;
+        const nameB = currentLang === 'ar' ? b.nameAr : b.name;
+        return nameA.localeCompare(nameB);
+    });
+
+    modalTitle.textContent = title;
+    itemsList.innerHTML = '';
+
+    if (items.length === 0) {
+        const noItemsText = currentLang === 'ar' ? translations.ar.noItems : translations.en.noItems;
+        itemsList.innerHTML = `<p class="no-items">${noItemsText}</p>`;
+    } else {
+        items.forEach(item => {
+            const itemElement = document.createElement('div');
+            itemElement.className = 'item-row';
+
+            // Get item name based on current language
+            const itemName = currentLang === 'ar' ? item.nameAr : item.name;
+
+            // Create image element if image exists
+            let imageHTML;
+            if (item.image) {
+                // Use cached image if available for instant display
+                const cachedImg = getImage(item.image);
+                const imgSrc = cachedImg ? cachedImg.src : item.image;
+                imageHTML = `<img src="${imgSrc}" alt="${itemName}" class="item-image clickable-image ${cachedImg ? 'loaded' : 'loading'}" data-image-src="${item.image}" onerror="this.style.display='none'" onload="this.classList.add('loaded'); this.classList.remove('loading');">`;
+            } else {
+                imageHTML = '<div class="item-image-placeholder"></div>';
+            }
+
+            // Get description based on current language
+            const itemDescription = currentLang === 'ar' ? (item.descriptionAr || item.description) : (item.description || item.descriptionAr);
+
+            itemElement.innerHTML = `
+                ${imageHTML}
+                <div class="item-info">
+                    <span class="item-name">${itemName}</span>
+                    ${itemDescription ? `<p class="item-description">${itemDescription}</p>` : ''}
+                    <span class="item-price">${item.price}</span>
+                </div>
+            `;
+            itemsList.appendChild(itemElement);
+
+            // Add click event to image if it exists
+            const imgElement = itemElement.querySelector('.clickable-image');
+            if (imgElement) {
+                imgElement.addEventListener('click', () => {
+                    openLightbox(item.image, itemName);
+                });
+            }
+        });
+    }
+
+    modal.style.display = 'block';
+    document.body.style.overflow = 'hidden';
+}
+
+// Close modal function
+function closeModal() {
+    modal.style.display = 'none';
+    document.body.style.overflow = 'auto';
+}
+
+// Close modal when clicking X
+closeBtn.addEventListener('click', closeModal);
+
+// Flag to track if modal was just closed (prevents accidental category opening)
+let modalJustClosed = false;
+
+// Close modal when clicking/touching outside (works on both desktop and mobile)
+function handleModalOutsideClick(e) {
+    // Only process if modal is open
+    if (modal.style.display !== 'block') return;
+    
+    // Check if click/touch is on the modal overlay (not on modal-content or menu items)
+    if (e.target === modal) {
+        e.preventDefault();
+        e.stopPropagation();
+        
+        // Set flag to prevent accidental menu item clicks
+        modalJustClosed = true;
+        
+        // Close modal
+        closeModal();
+        
+        // Clear flag after a short delay
+        setTimeout(() => {
+            modalJustClosed = false;
+        }, 300);
+        
+        return false;
+    }
+}
+
+// Support both click and touch events for mobile compatibility
+modal.addEventListener('click', handleModalOutsideClick);
+modal.addEventListener('touchend', handleModalOutsideClick);
+
+// Close modal with Escape key
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+        if (modal.style.display === 'block') {
+            closeModal();
+        }
+        if (lightbox.style.display === 'flex') {
+            closeLightbox();
+        }
+    }
+});
+
+// Lightbox functions
+function openLightbox(imageSrc, imageAlt) {
+    lightboxImage.src = imageSrc;
+    lightboxImage.alt = imageAlt;
+    lightbox.style.display = 'flex';
+    document.body.style.overflow = 'hidden';
+}
+
+function closeLightbox() {
+    lightbox.style.display = 'none';
+    document.body.style.overflow = 'auto';
+}
+
+// Close lightbox when clicking X
+lightboxClose.addEventListener('click', closeLightbox);
+
+// Close lightbox when clicking/touching outside the image (works on both desktop and mobile)
+function handleLightboxOutsideClick(e) {
+    if (e.target === lightbox) {
+        closeLightbox();
+    }
+}
+
+lightbox.addEventListener('click', handleLightboxOutsideClick);
+lightbox.addEventListener('touchend', handleLightboxOutsideClick);
+
+// Search function - searches across all categories
+function searchItems(query) {
+    if (!query || query.trim() === '') {
+        return [];
+    }
+
+    const searchTerm = query.toLowerCase().trim();
+    const results = [];
+
+    // Search through all categories
+    Object.keys(menuData).forEach(category => {
+        menuData[category].forEach(item => {
+            const nameEn = item.name.toLowerCase();
+            const nameAr = item.nameAr ? item.nameAr.toLowerCase() : '';
+            const descEn = item.description ? item.description.toLowerCase() : '';
+            const descAr = item.descriptionAr ? item.descriptionAr.toLowerCase() : '';
+
+            // Check if search term matches name or description in either language
+            if (nameEn.includes(searchTerm) ||
+                nameAr.includes(searchTerm) ||
+                descEn.includes(searchTerm) ||
+                descAr.includes(searchTerm)) {
+                results.push({
+                    ...item,
+                    category: category
+                });
+            }
+        });
+    });
+
+    return results;
+}
+
+// Show search results in modal
+function showSearchResults(query) {
+    const results = searchItems(query);
+    const title = currentLang === 'ar' ? translations.ar.searchResults : translations.en.searchResults;
+
+    modalTitle.textContent = title;
+    itemsList.innerHTML = '';
+
+    if (results.length === 0) {
+        const noResultsText = currentLang === 'ar' ? translations.ar.noResults : translations.en.noResults;
+        itemsList.innerHTML = `<p class="no-items">${noResultsText}</p>`;
+    } else {
+        // Sort results alphabetically
+        results.sort((a, b) => {
+            const nameA = currentLang === 'ar' ? a.nameAr : a.name;
+            const nameB = currentLang === 'ar' ? b.nameAr : b.name;
+            return nameA.localeCompare(nameB, currentLang);
+        });
+
+        results.forEach(item => {
+            const itemElement = document.createElement('div');
+            itemElement.className = 'item-row';
+
+            const itemName = currentLang === 'ar' ? item.nameAr : item.name;
+            const categoryName = categoryTitles[currentLang][item.category] || item.category;
+
+            let imageHTML;
+            if (item.image) {
+                // Use cached image if available for instant display
+                const cachedImg = getImage(item.image);
+                const imgSrc = cachedImg ? cachedImg.src : item.image;
+                imageHTML = `<img src="${imgSrc}" alt="${itemName}" class="item-image clickable-image ${cachedImg ? 'loaded' : 'loading'}" data-image-src="${item.image}" onerror="this.onerror=null;this.src='images/placeholder.png';" onload="this.classList.add('loaded'); this.classList.remove('loading');">`;
+            } else {
+                imageHTML = '<div class="item-image-placeholder"></div>';
+            }
+
+            const itemDescription = currentLang === 'ar' ? (item.descriptionAr || item.description) : (item.description || item.descriptionAr);
+
+            itemElement.innerHTML = `
+                ${imageHTML}
+                <div class="item-info">
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 4px;">
+                        <span class="item-name">${itemName}</span>
+                        <span class="item-price">${item.price}</span>
+                    </div>
+                    <span style="font-size: 0.75rem; color: var(--text-light); opacity: 0.8;">${categoryName}</span>
+                    ${itemDescription ? `<p class="item-description">${itemDescription}</p>` : ''}
+                </div>
+            `;
+            itemsList.appendChild(itemElement);
+
+            const imgElement = itemElement.querySelector('.clickable-image');
+            if (imgElement) {
+                imgElement.addEventListener('click', () => {
+                    openLightbox(item.image, itemName);
+                });
+            }
+        });
+    }
+
+    modal.style.display = 'block';
+    document.body.style.overflow = 'hidden';
+}
+
+// Search input event listeners
+if (searchInput) {
+    let searchTimeout;
+
+    searchInput.addEventListener('input', (e) => {
+        const query = e.target.value.trim();
+
+        // Show/hide clear button
+        if (query.length > 0) {
+            searchClear.style.display = 'flex';
+        } else {
+            searchClear.style.display = 'none';
+        }
+
+        // Debounce search
+        clearTimeout(searchTimeout);
+        searchTimeout = setTimeout(() => {
+            if (query.length > 0) {
+                showSearchResults(query);
+            } else {
+                // Close modal if search is cleared
+                if (modal.style.display === 'block') {
+                    closeModal();
+                }
+            }
+        }, 300);
+    });
+
+    // Search on Enter key
+    searchInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            const query = searchInput.value.trim();
+            if (query.length > 0) {
+                showSearchResults(query);
+            }
+        }
+    });
+}
+
+// Clear search button
+if (searchClear) {
+    searchClear.addEventListener('click', () => {
+        searchInput.value = '';
+        searchClear.style.display = 'none';
+        if (modal.style.display === 'block') {
+            closeModal();
+        }
+        searchInput.focus();
+    });
+}
+
+// Image preloading system
+const imageCache = new Map();
+let imagesPreloaded = false;
+let preloadProgress = 0;
+let totalImages = 0;
+
+// Collect all image paths from menuData
+function getAllImagePaths() {
+    const imagePaths = [];
+    Object.keys(menuData).forEach(category => {
+        menuData[category].forEach(item => {
+            if (item.image && !imageCache.has(item.image)) {
+                imagePaths.push(item.image);
+            }
+        });
+    });
+    // Also add logo image
+    if (!imageCache.has('images/e22Logo.png')) {
+        imagePaths.push('images/e22Logo.png');
+    }
+    return imagePaths;
+}
+
+// Preload a single image
+function preloadImage(src) {
+    return new Promise((resolve, reject) => {
+        if (imageCache.has(src)) {
+            resolve(imageCache.get(src));
+            return;
+        }
+
+        const img = new Image();
+        img.onload = () => {
+            imageCache.set(src, img);
+            resolve(img);
+        };
+        img.onerror = () => {
+            console.warn(`Failed to preload image: ${src}`);
+            resolve(null);
+        };
+        img.src = src;
+    });
+}
+
+// Preload all images - non-blocking and fast
+function preloadAllImages() {
+    if (imagesPreloaded) return;
+
+    const imagePaths = getAllImagePaths();
+    totalImages = imagePaths.length;
+    preloadProgress = 0;
+
+    // Mark images as loaded immediately for smooth UX (don't wait)
+    document.body.classList.add('images-loaded');
+
+    // Preload images in background without blocking
+    // Use requestIdleCallback for better performance
+    if (window.requestIdleCallback) {
+        requestIdleCallback(() => {
+            preloadImagesBatch(imagePaths);
+        }, { timeout: 500 });
+    } else {
+        // Fallback for browsers without requestIdleCallback
+        setTimeout(() => {
+            preloadImagesBatch(imagePaths);
+        }, 50);
+    }
+}
+
+// Preload images in batches without blocking
+function preloadImagesBatch(imagePaths) {
+    const batchSize = 8; // Larger batches for faster loading
+    let index = 0;
+
+    function loadNextBatch() {
+        const batch = imagePaths.slice(index, index + batchSize);
+        batch.forEach(src => preloadImage(src));
+        index += batchSize;
+
+        if (index < imagePaths.length) {
+            // Use setTimeout with small delay to avoid blocking
+            setTimeout(loadNextBatch, 0);
+        } else {
+            imagesPreloaded = true;
+        }
+    }
+
+    loadNextBatch();
+}
+
+// Progress tracking functions removed - loading happens silently in background
+
+// Get cached image or preload if not cached
+function getImage(src) {
+    if (imageCache.has(src)) {
+        return imageCache.get(src);
+    }
+    // If not cached, preload it immediately
+    preloadImage(src);
+    return null;
+}
+
+// Hide page loader quickly
+function hidePageLoader() {
+    const loader = document.getElementById('pageLoader');
+    if (loader) {
+        loader.classList.add('hidden');
+        // Faster removal - 200ms instead of 500ms
+        setTimeout(() => {
+            loader.style.display = 'none';
+        }, 200);
+    }
+}
+
+// Phone menu functionality
+function initPhoneMenu() {
+    const phoneIcon = document.getElementById('phoneIcon');
+    const phoneMenu = document.getElementById('phoneMenu');
+    
+    if (phoneIcon && phoneMenu) {
+        // Toggle menu on click
+        phoneIcon.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const isVisible = phoneMenu.style.opacity === '1' || phoneMenu.classList.contains('show');
+            if (isVisible) {
+                phoneMenu.style.opacity = '0';
+                phoneMenu.style.visibility = 'hidden';
+                phoneMenu.classList.remove('show');
+            } else {
+                phoneMenu.style.opacity = '1';
+                phoneMenu.style.visibility = 'visible';
+                phoneMenu.classList.add('show');
+            }
+        });
+        
+        // Close menu when clicking outside
+        document.addEventListener('click', (e) => {
+            if (!phoneIcon.contains(e.target) && !phoneMenu.contains(e.target)) {
+                phoneMenu.style.opacity = '0';
+                phoneMenu.style.visibility = 'hidden';
+                phoneMenu.classList.remove('show');
+            }
+        });
+        
+        // Keep menu open on hover for desktop
+        phoneIcon.addEventListener('mouseenter', () => {
+            phoneMenu.style.opacity = '1';
+            phoneMenu.style.visibility = 'visible';
+            phoneMenu.classList.add('show');
+        });
+    }
+}
+
+// Initialize on page load
+document.addEventListener('DOMContentLoaded', () => {
+    initLanguage();
+    
+    // Get all menu items after DOM is loaded
+    menuItems = document.querySelectorAll('.menu-item');
+    
+    // Initialize phone menu
+    initPhoneMenu();
+    
+    // Initialize item counts
+    initializeItemCounts();
+    
+    // Add click event to each menu item
+    menuItems.forEach(item => {
+        item.addEventListener('click', (e) => {
+            // Don't open if modal was just closed
+            if (modalJustClosed) {
+                e.preventDefault();
+                e.stopPropagation();
+                return;
+            }
+            
+            e.preventDefault();
+            const category = item.getAttribute('data-category');
+            showModal(category);
+        });
+        
+        // For touch devices - prevent opening immediately after modal closes
+        item.addEventListener('touchend', (e) => {
+            // Don't open if modal was just closed
+            if (modalJustClosed) {
+                e.preventDefault();
+                e.stopPropagation();
+                return;
+            }
+            
+            // Only open if modal is not displayed
+            if (modal.style.display !== 'block') {
+                e.preventDefault();
+                e.stopPropagation();
+                const category = item.getAttribute('data-category');
+                showModal(category);
+            }
+        });
+    });
+    
+    // Start preloading images immediately
+    preloadAllImages();
+    
+    // Also preload on hover over menu items for even faster response
+    menuItems.forEach(item => {
+        item.addEventListener('mouseenter', () => {
+            const category = item.getAttribute('data-category');
+            if (menuData[category]) {
+                menuData[category].forEach(itemData => {
+                    if (itemData.image && !imageCache.has(itemData.image)) {
+                        preloadImage(itemData.image);
+                    }
+                });
+            }
+        }, { once: true });
+    });
+    
+    // Hide loader quickly - don't wait for all resources
+    // Use DOMContentLoaded which fires earlier than window.load
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', () => {
+            // Hide spinner very quickly after DOM is ready
+            setTimeout(hidePageLoader, 150);
+        });
+    } else {
+        // DOM is already loaded
+        setTimeout(hidePageLoader, 100);
+    }
+});
