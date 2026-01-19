@@ -20,5 +20,8 @@ const translationsEn = {
     noResults: "No items found",
     viewAll: "All Items",
     allItems: "All Items",
+    sortByPrice: "Sort by Price",
+    sortHighToLow: "High to Low",
+    sortLowToHigh: "Low to High",
     footer: "© 2026 E22 Cafe. All rights reserved."
 };

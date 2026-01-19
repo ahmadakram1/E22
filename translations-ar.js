@@ -20,5 +20,8 @@ const translationsAr = {
     noResults: "لم يتم العثور على عناصر",
     viewAll: "عرض جميع العناصر",
     allItems: "جميع العناصر",
+    sortByPrice: "ترتيب حسب السعر",
+    sortHighToLow: "من الأعلى إلى الأدنى",
+    sortLowToHigh: "من الأدنى إلى الأعلى",
     footer: "© 2026 E22 كافيه. جميع الحقوق محفوظة."
 };

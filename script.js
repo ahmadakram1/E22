@@ -659,6 +659,9 @@ function setLanguage(lang) {
     if (allItemsView && allItemsView.style.display !== 'none') {
         displayAllItemsInPage();
     }
+    
+    // Update sort button text
+    updateSortButton();
 
     // Update menu items text
     updateMenuItemsText();
@@ -1198,6 +1201,11 @@ const categoriesView = document.getElementById('categoriesView');
 const allItemsView = document.getElementById('allItemsView');
 const allItemsGrid = document.getElementById('allItemsGrid');
 const allItemsSearchInput = document.getElementById('allItemsSearchInput');
+const sortBtn = document.getElementById('sortBtn');
+const sortArrow = document.getElementById('sortArrow');
+
+// Sort state
+let sortOrder = null; // null = no sort, 'high-to-low' = high to low, 'low-to-high' = low to high
 
 // View All Modal (keep for backward compatibility)
 const viewAllModal = document.getElementById('viewAllModal');
@@ -1220,11 +1228,38 @@ function getAllItems() {
     return allItems;
 }
 
+// Extract price number from price string (e.g., "32.00 AED" -> 32.00)
+function extractPrice(priceString) {
+    const match = priceString.match(/(\d+\.?\d*)/);
+    return match ? parseFloat(match[1]) : 0;
+}
+
+// Sort items by price
+function sortItemsByPrice(items, order) {
+    const sorted = [...items];
+    sorted.sort((a, b) => {
+        const priceA = extractPrice(a.price);
+        const priceB = extractPrice(b.price);
+        if (order === 'high-to-low') {
+            return priceB - priceA; // High to low
+        } else {
+            return priceA - priceB; // Low to high
+        }
+    });
+    return sorted;
+}
+
 // Display all items in grid (for main page)
 function displayAllItemsInPage(items = null) {
     if (!allItemsGrid) return;
     
-    const itemsToShow = items || getAllItems();
+    let itemsToShow = items || getAllItems();
+    
+    // Apply sorting if active
+    if (sortOrder && itemsToShow.length > 0) {
+        itemsToShow = sortItemsByPrice(itemsToShow, sortOrder);
+    }
+    
     allItemsGrid.innerHTML = '';
 
     if (itemsToShow.length === 0) {
@@ -1313,34 +1348,70 @@ function searchAllItems(query, target = 'modal') {
     const searchTerm = query ? query.toLowerCase().trim() : '';
     const allItems = getAllItems();
     
-    if (!searchTerm) {
-        if (target === 'page') {
-            displayAllItemsInPage();
-        } else {
-            displayAllItems();
-        }
-        return;
+    let results = allItems;
+    
+    if (searchTerm) {
+        results = [];
+        allItems.forEach(item => {
+            const nameEn = item.name.toLowerCase();
+            const nameAr = item.nameAr ? item.nameAr.toLowerCase() : '';
+            const price = item.price.toLowerCase();
+            
+            // Search by name or price
+            if (nameEn.includes(searchTerm) ||
+                nameAr.includes(searchTerm) ||
+                price.includes(searchTerm)) {
+                results.push(item);
+            }
+        });
     }
-
-    const results = [];
-
-    allItems.forEach(item => {
-        const nameEn = item.name.toLowerCase();
-        const nameAr = item.nameAr ? item.nameAr.toLowerCase() : '';
-        const price = item.price.toLowerCase();
-        
-        // Search by name or price
-        if (nameEn.includes(searchTerm) ||
-            nameAr.includes(searchTerm) ||
-            price.includes(searchTerm)) {
-            results.push(item);
-        }
-    });
 
     if (target === 'page') {
         displayAllItemsInPage(results);
     } else {
         displayAllItems(results);
+    }
+}
+
+// Toggle sort order
+function toggleSort() {
+    if (sortOrder === null) {
+        sortOrder = 'high-to-low';
+    } else if (sortOrder === 'high-to-low') {
+        sortOrder = 'low-to-high';
+    } else {
+        sortOrder = null;
+    }
+    
+    updateSortButton();
+    
+    // Re-display items with new sort
+    const currentSearch = allItemsSearchInput ? allItemsSearchInput.value : '';
+    searchAllItems(currentSearch, 'page');
+}
+
+// Update sort button appearance
+function updateSortButton() {
+    if (!sortBtn) return;
+    
+    if (sortOrder === null) {
+        sortBtn.classList.remove('active');
+        const sortText = sortBtn.querySelector('.sort-text');
+        if (sortText) {
+            sortText.textContent = currentLang === 'ar' ? translations.ar.sortByPrice : translations.en.sortByPrice;
+        }
+    } else if (sortOrder === 'high-to-low') {
+        sortBtn.classList.add('active');
+        const sortText = sortBtn.querySelector('.sort-text');
+        if (sortText) {
+            sortText.textContent = currentLang === 'ar' ? translations.ar.sortHighToLow : translations.en.sortHighToLow;
+        }
+    } else {
+        sortBtn.classList.add('active');
+        const sortText = sortBtn.querySelector('.sort-text');
+        if (sortText) {
+            sortText.textContent = currentLang === 'ar' ? translations.ar.sortLowToHigh : translations.en.sortLowToHigh;
+        }
     }
 }
 
@@ -1499,6 +1570,12 @@ document.addEventListener('DOMContentLoaded', () => {
             allItemsSearchInput.placeholder = placeholder;
         };
         updateSearchPlaceholder();
+    }
+    
+    // Sort button functionality
+    if (sortBtn) {
+        sortBtn.addEventListener('click', toggleSort);
+        updateSortButton();
     }
     
     // View All Modal functionality (keep for backward compatibility)

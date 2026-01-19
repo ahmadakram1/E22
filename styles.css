@@ -379,9 +379,14 @@ html[dir="rtl"] .lang-switcher {
 
 .all-items-search-container {
     margin-bottom: 30px;
-    max-width: 600px;
+    max-width: 800px;
     margin-left: auto;
     margin-right: auto;
+    display: flex;
+    gap: 15px;
+    align-items: center;
+    flex-wrap: wrap;
+    justify-content: center;
 }
 
 .all-items-search-box {
@@ -394,11 +399,68 @@ html[dir="rtl"] .lang-switcher {
     padding: 12px 20px;
     box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
     transition: all 0.3s ease;
+    flex: 1;
+    min-width: 250px;
 }
 
 .all-items-search-box:focus-within {
     border-color: var(--primary-blue);
     box-shadow: 0 4px 20px rgba(33, 66, 148, 0.15);
+}
+
+/* Sort Container */
+.sort-container {
+    display: flex;
+    align-items: center;
+}
+
+.sort-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background-color: var(--white);
+    border: 2px solid var(--primary-blue);
+    color: var(--primary-blue);
+    padding: 12px 20px;
+    border-radius: 25px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    box-shadow: 0 2px 8px rgba(33, 66, 148, 0.15);
+}
+
+.sort-btn:hover {
+    background-color: var(--primary-blue);
+    color: var(--white);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(33, 66, 148, 0.3);
+}
+
+.sort-btn.active {
+    background-color: var(--primary-blue);
+    color: var(--white);
+}
+
+.sort-icon {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+}
+
+.sort-text {
+    white-space: nowrap;
+}
+
+.sort-arrow {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+    transition: transform 0.2s ease;
+}
+
+.sort-btn.active .sort-arrow {
+    transform: rotate(180deg);
 }
 
 .all-items-search-icon {
@@ -1762,6 +1824,20 @@ body.images-loaded .item-row:nth-child(n+6) { animation-delay: 0.3s; }
 
     .all-items-item-price {
         font-size: 1.1rem;
+    }
+
+    .all-items-search-container {
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .all-items-search-box {
+        min-width: 100%;
+    }
+
+    .sort-btn {
+        padding: 10px 16px;
+        font-size: 0.85rem;
     }
 }
 
