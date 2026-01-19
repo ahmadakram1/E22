@@ -63,18 +63,14 @@
             </section>
 
             <section class="menu-section">
-                <h2 class="section-title" data-translate="ourMenu">Our Menu</h2>
-               <!-- <div class="search-container" style="display: none;">
-                    <div class="search-box">
-                        <svg class="search-icon" viewBox="0 0 24 24" fill="none">
-                            <circle cx="11" cy="11" r="7" stroke="#214294" stroke-width="2"/>
-                            <path d="m20 20-4-4" stroke="#214294" stroke-width="2" stroke-linecap="round"/>
-                        </svg>
-                        <input type="text" id="searchInput" class="search-input" placeholder="Search items..." data-placeholder-en="Search items..." data-placeholder-ar="ابحث عن العناصر...">
-                        <button class="search-clear" id="searchClear" style="display: none;">&times;</button>
-                    </div>
-                </div>-->
-                <nav class="menu-categories">
+                <div class="menu-toggle-buttons">
+                    <button class="menu-toggle-btn active" id="categoriesBtn" data-translate="ourMenu">Our Menu</button>
+                    <button class="menu-toggle-btn" id="allItemsBtn" data-translate="viewAll">All Items</button>
+                </div>
+                
+                <!-- Categories View -->
+                <div class="categories-view" id="categoriesView">
+                    <nav class="menu-categories">
                     <a href="#" class="menu-item" data-category="hot-coffee">
                         <svg class="menu-icon" viewBox="0 0 24 24" fill="none">
                             <path d="M7 4V5H17V4H7ZM6 5C5.4 5 5 5.4 5 6V16C5 17.1 5.9 18 7 18H11V19H8V21H16V19H13V18H17C18.1 18 19 17.1 19 16V6C19 5.4 18.6 5 18 5H6Z" fill="#214294"/>
@@ -174,6 +170,21 @@
                         <span class="menu-text" data-translate="other">OTHER</span>
                     </a>
                 </nav>
+                </div>
+                
+                <!-- All Items View -->
+                <div class="all-items-view" id="allItemsView" style="display: none;">
+                    <div class="all-items-search-container">
+                        <div class="all-items-search-box">
+                            <svg class="all-items-search-icon" viewBox="0 0 24 24" fill="none">
+                                <circle cx="11" cy="11" r="7" stroke="#214294" stroke-width="2"/>
+                                <path d="m20 20-4-4" stroke="#214294" stroke-width="2" stroke-linecap="round"/>
+                            </svg>
+                            <input type="text" id="allItemsSearchInput" class="all-items-search-input" placeholder="Search by name or price..." data-placeholder-en="Search by name or price..." data-placeholder-ar="ابحث بالاسم أو السعر...">
+                        </div>
+                    </div>
+                    <div class="all-items-grid" id="allItemsGrid"></div>
+                </div>
             </section>
         </div>
     </main>
@@ -197,6 +208,24 @@
     <div id="imageLightbox" class="lightbox">
         <span class="lightbox-close">&times;</span>
         <img id="lightboxImage" src="" alt="Enlarged view" class="lightbox-img">
+    </div>
+
+    <!-- View All Items Modal -->
+    <div id="viewAllModal" class="view-all-modal">
+        <div class="view-all-content">
+            <span class="view-all-close">&times;</span>
+            <h2 class="view-all-title" data-translate="allItems">All Items</h2>
+            <div class="view-all-search-container">
+                <div class="view-all-search-box">
+                    <svg class="view-all-search-icon" viewBox="0 0 24 24" fill="none">
+                        <circle cx="11" cy="11" r="7" stroke="#214294" stroke-width="2"/>
+                        <path d="m20 20-4-4" stroke="#214294" stroke-width="2" stroke-linecap="round"/>
+                    </svg>
+                    <input type="text" id="viewAllSearchInput" class="view-all-search-input" placeholder="Search by name or price..." data-placeholder-en="Search by name or price..." data-placeholder-ar="ابحث بالاسم أو السعر...">
+                </div>
+            </div>
+            <div class="view-all-items-grid" id="viewAllItemsGrid"></div>
+        </div>
     </div>
 
     <script src="translations-en.js"></script>

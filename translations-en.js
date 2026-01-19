@@ -18,5 +18,7 @@ const translationsEn = {
     searchPlaceholder: "Search items...",
     searchResults: "Search Results",
     noResults: "No items found",
+    viewAll: "All Items",
+    allItems: "All Items",
     footer: "© 2026 E22 Cafe. All rights reserved."
 };

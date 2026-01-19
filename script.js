@@ -639,6 +639,26 @@ function setLanguage(lang) {
             element.textContent = translations[lang][key];
         }
     });
+    
+    // Update search placeholders
+    if (allItemsSearchInput) {
+        const placeholder = lang === 'ar' 
+            ? allItemsSearchInput.getAttribute('data-placeholder-ar') 
+            : allItemsSearchInput.getAttribute('data-placeholder-en');
+        allItemsSearchInput.placeholder = placeholder;
+    }
+    
+    if (viewAllSearchInput) {
+        const placeholder = lang === 'ar' 
+            ? viewAllSearchInput.getAttribute('data-placeholder-ar') 
+            : viewAllSearchInput.getAttribute('data-placeholder-en');
+        viewAllSearchInput.placeholder = placeholder;
+    }
+    
+    // Refresh all items view if it's currently shown
+    if (allItemsView && allItemsView.style.display !== 'none') {
+        displayAllItemsInPage();
+    }
 
     // Update menu items text
     updateMenuItemsText();
@@ -836,6 +856,9 @@ document.addEventListener('keydown', (e) => {
         }
         if (lightbox.style.display === 'flex') {
             closeLightbox();
+        }
+        if (viewAllModal && viewAllModal.style.display === 'block') {
+            closeViewAllModal();
         }
     }
 });
@@ -1168,6 +1191,204 @@ function initPhoneMenu() {
     }
 }
 
+// View Toggle functionality
+const categoriesBtn = document.getElementById('categoriesBtn');
+const allItemsBtn = document.getElementById('allItemsBtn');
+const categoriesView = document.getElementById('categoriesView');
+const allItemsView = document.getElementById('allItemsView');
+const allItemsGrid = document.getElementById('allItemsGrid');
+const allItemsSearchInput = document.getElementById('allItemsSearchInput');
+
+// View All Modal (keep for backward compatibility)
+const viewAllModal = document.getElementById('viewAllModal');
+const viewAllBtn = document.getElementById('viewAllBtn');
+const viewAllClose = document.querySelector('.view-all-close');
+const viewAllItemsGrid = document.getElementById('viewAllItemsGrid');
+const viewAllSearchInput = document.getElementById('viewAllSearchInput');
+
+// Get all items from all categories
+function getAllItems() {
+    const allItems = [];
+    Object.keys(menuData).forEach(category => {
+        menuData[category].forEach(item => {
+            allItems.push({
+                ...item,
+                category: category
+            });
+        });
+    });
+    return allItems;
+}
+
+// Display all items in grid (for main page)
+function displayAllItemsInPage(items = null) {
+    if (!allItemsGrid) return;
+    
+    const itemsToShow = items || getAllItems();
+    allItemsGrid.innerHTML = '';
+
+    if (itemsToShow.length === 0) {
+        const noResultsText = currentLang === 'ar' ? translations.ar.noResults : translations.en.noResults;
+        allItemsGrid.innerHTML = `<p class="no-items" style="grid-column: 1 / -1; text-align: center; padding: 40px;">${noResultsText}</p>`;
+        return;
+    }
+
+    itemsToShow.forEach(item => {
+        const itemBox = document.createElement('div');
+        itemBox.className = 'all-items-item-box';
+        
+        const itemName = currentLang === 'ar' ? item.nameAr : item.name;
+        const categoryName = categoryTitles[currentLang][item.category] || item.category;
+        const cachedImg = getImage(item.image);
+        const imgSrc = cachedImg ? cachedImg.src : item.image;
+
+        itemBox.innerHTML = `
+            ${item.image ? `<img src="${imgSrc}" alt="${itemName}" class="all-items-item-image" onerror="this.style.display='none'">` : ''}
+            <div class="all-items-item-category">${categoryName}</div>
+            <div class="all-items-item-name">${itemName}</div>
+            <div class="all-items-item-price">${item.price}</div>
+        `;
+
+        // Add click to open lightbox
+        if (item.image) {
+            const imgElement = itemBox.querySelector('.all-items-item-image');
+            if (imgElement) {
+                imgElement.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    openLightbox(item.image, itemName);
+                });
+            }
+        }
+
+        allItemsGrid.appendChild(itemBox);
+    });
+}
+
+// Display all items in grid (for modal - keep for backward compatibility)
+function displayAllItems(items = null) {
+    const itemsToShow = items || getAllItems();
+    if (viewAllItemsGrid) {
+        viewAllItemsGrid.innerHTML = '';
+
+        if (itemsToShow.length === 0) {
+            const noResultsText = currentLang === 'ar' ? translations.ar.noResults : translations.en.noResults;
+            viewAllItemsGrid.innerHTML = `<p class="no-items" style="grid-column: 1 / -1; text-align: center; padding: 40px;">${noResultsText}</p>`;
+            return;
+        }
+
+        itemsToShow.forEach(item => {
+            const itemBox = document.createElement('div');
+            itemBox.className = 'view-all-item-box';
+            
+            const itemName = currentLang === 'ar' ? item.nameAr : item.name;
+            const categoryName = categoryTitles[currentLang][item.category] || item.category;
+            const cachedImg = getImage(item.image);
+            const imgSrc = cachedImg ? cachedImg.src : item.image;
+
+            itemBox.innerHTML = `
+                ${item.image ? `<img src="${imgSrc}" alt="${itemName}" class="view-all-item-image" onerror="this.style.display='none'">` : ''}
+                <div class="view-all-item-category">${categoryName}</div>
+                <div class="view-all-item-name">${itemName}</div>
+                <div class="view-all-item-price">${item.price}</div>
+            `;
+
+            // Add click to open lightbox
+            if (item.image) {
+                const imgElement = itemBox.querySelector('.view-all-item-image');
+                if (imgElement) {
+                    imgElement.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        openLightbox(item.image, itemName);
+                    });
+                }
+            }
+
+            viewAllItemsGrid.appendChild(itemBox);
+        });
+    }
+}
+
+// Search in all items
+function searchAllItems(query, target = 'modal') {
+    const searchTerm = query ? query.toLowerCase().trim() : '';
+    const allItems = getAllItems();
+    
+    if (!searchTerm) {
+        if (target === 'page') {
+            displayAllItemsInPage();
+        } else {
+            displayAllItems();
+        }
+        return;
+    }
+
+    const results = [];
+
+    allItems.forEach(item => {
+        const nameEn = item.name.toLowerCase();
+        const nameAr = item.nameAr ? item.nameAr.toLowerCase() : '';
+        const price = item.price.toLowerCase();
+        
+        // Search by name or price
+        if (nameEn.includes(searchTerm) ||
+            nameAr.includes(searchTerm) ||
+            price.includes(searchTerm)) {
+            results.push(item);
+        }
+    });
+
+    if (target === 'page') {
+        displayAllItemsInPage(results);
+    } else {
+        displayAllItems(results);
+    }
+}
+
+// Toggle between categories and all items view
+function showCategoriesView() {
+    if (categoriesBtn) categoriesBtn.classList.add('active');
+    if (allItemsBtn) allItemsBtn.classList.remove('active');
+    if (categoriesView) {
+        categoriesView.classList.remove('hidden');
+        categoriesView.style.display = 'block';
+    }
+    if (allItemsView) {
+        allItemsView.classList.remove('show');
+        allItemsView.style.display = 'none';
+    }
+}
+
+function showAllItemsView() {
+    if (categoriesBtn) categoriesBtn.classList.remove('active');
+    if (allItemsBtn) allItemsBtn.classList.add('active');
+    if (categoriesView) {
+        categoriesView.classList.add('hidden');
+        categoriesView.style.display = 'none';
+    }
+    if (allItemsView) {
+        allItemsView.classList.add('show');
+        allItemsView.style.display = 'block';
+    }
+    // Display all items when switching to this view
+    displayAllItemsInPage();
+}
+
+// Open view all modal
+function openViewAllModal() {
+    viewAllModal.style.display = 'block';
+    document.body.style.overflow = 'hidden';
+    displayAllItems();
+    if (viewAllSearchInput) {
+        viewAllSearchInput.value = '';
+    }
+}
+
+// Close view all modal
+function closeViewAllModal() {
+    viewAllModal.style.display = 'none';
+    document.body.style.overflow = 'auto';
+}
+
 // Initialize on page load
 document.addEventListener('DOMContentLoaded', () => {
     initLanguage();
@@ -1181,8 +1402,21 @@ document.addEventListener('DOMContentLoaded', () => {
     // Initialize item counts
     initializeItemCounts();
     
+    // Track touch events to distinguish between scroll and tap
+    const touchData = new Map();
+    
     // Add click event to each menu item
     menuItems.forEach(item => {
+        // Track touch start for mobile
+        item.addEventListener('touchstart', (e) => {
+            const touch = e.touches[0];
+            touchData.set(item, {
+                startX: touch.clientX,
+                startY: touch.clientY,
+                startTime: Date.now()
+            });
+        }, { passive: true });
+        
         item.addEventListener('click', (e) => {
             // Don't open if modal was just closed
             if (modalJustClosed) {
@@ -1196,24 +1430,118 @@ document.addEventListener('DOMContentLoaded', () => {
             showModal(category);
         });
         
-        // For touch devices - prevent opening immediately after modal closes
+        // For touch devices - distinguish between scroll and tap
         item.addEventListener('touchend', (e) => {
             // Don't open if modal was just closed
             if (modalJustClosed) {
                 e.preventDefault();
                 e.stopPropagation();
+                touchData.delete(item);
                 return;
             }
             
-            // Only open if modal is not displayed
-            if (modal.style.display !== 'block') {
-                e.preventDefault();
-                e.stopPropagation();
-                const category = item.getAttribute('data-category');
-                showModal(category);
+            const touchInfo = touchData.get(item);
+            if (!touchInfo) return;
+            
+            const touch = e.changedTouches[0];
+            const deltaX = Math.abs(touch.clientX - touchInfo.startX);
+            const deltaY = Math.abs(touch.clientY - touchInfo.startY);
+            const deltaTime = Date.now() - touchInfo.startTime;
+            const distance = Math.sqrt(deltaX * deltaX + deltaY * deltaY);
+            
+            // Clear touch data
+            touchData.delete(item);
+            
+            // Only open if it was a tap (not a scroll)
+            // Criteria: small movement (< 10px) and short time (< 300ms)
+            if (distance < 10 && deltaTime < 300) {
+                // Only open if modal is not displayed
+                if (modal.style.display !== 'block') {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    const category = item.getAttribute('data-category');
+                    showModal(category);
+                }
             }
+            // If it was a scroll (distance >= 10px or time >= 300ms), do nothing
         });
     });
+    
+    // Toggle buttons functionality
+    if (categoriesBtn) {
+        categoriesBtn.addEventListener('click', () => {
+            showCategoriesView();
+        });
+    }
+    
+    if (allItemsBtn) {
+        allItemsBtn.addEventListener('click', () => {
+            showAllItemsView();
+        });
+    }
+    
+    // Search in all items view (main page)
+    if (allItemsSearchInput) {
+        let searchTimeout;
+        allItemsSearchInput.addEventListener('input', (e) => {
+            const query = e.target.value.trim();
+            clearTimeout(searchTimeout);
+            searchTimeout = setTimeout(() => {
+                searchAllItems(query, 'page');
+            }, 300);
+        });
+        
+        // Update placeholder on language change
+        const updateSearchPlaceholder = () => {
+            const placeholder = currentLang === 'ar' 
+                ? allItemsSearchInput.getAttribute('data-placeholder-ar') 
+                : allItemsSearchInput.getAttribute('data-placeholder-en');
+            allItemsSearchInput.placeholder = placeholder;
+        };
+        updateSearchPlaceholder();
+    }
+    
+    // View All Modal functionality (keep for backward compatibility)
+    if (viewAllBtn) {
+        viewAllBtn.addEventListener('click', openViewAllModal);
+    }
+    
+    if (viewAllClose) {
+        viewAllClose.addEventListener('click', closeViewAllModal);
+    }
+    
+    // Close view all modal when clicking outside
+    if (viewAllModal) {
+        viewAllModal.addEventListener('click', (e) => {
+            if (e.target === viewAllModal) {
+                closeViewAllModal();
+            }
+        });
+    }
+    
+    // Search in view all modal
+    if (viewAllSearchInput) {
+        let searchTimeout;
+        viewAllSearchInput.addEventListener('input', (e) => {
+            const query = e.target.value.trim();
+            clearTimeout(searchTimeout);
+            searchTimeout = setTimeout(() => {
+                searchAllItems(query, 'modal');
+            }, 300);
+        });
+        
+        // Update placeholder on language change
+        const updateModalSearchPlaceholder = () => {
+            const placeholder = currentLang === 'ar' 
+                ? viewAllSearchInput.getAttribute('data-placeholder-ar') 
+                : viewAllSearchInput.getAttribute('data-placeholder-en');
+            viewAllSearchInput.placeholder = placeholder;
+        };
+        updateModalSearchPlaceholder();
+    }
+    
+    // Initialize: show categories view by default
+    showCategoriesView();
     
     // Start preloading images immediately
     preloadAllImages();

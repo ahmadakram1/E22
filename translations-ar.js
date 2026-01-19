@@ -1,6 +1,6 @@
 // Arabic Translations
 const translationsAr = {
-    welcome: "مرحباً بك في E22 كافيه",
+    welcome: "مرحباً بك في إ ٢٢ كافيه",
     subtitle: "قهوة مميزة على الطريق",
     ourMenu: "قائمتنا",
     coffeeBottle: "قهوة في زجاجة",
@@ -18,5 +18,7 @@ const translationsAr = {
     searchPlaceholder: "ابحث عن العناصر...",
     searchResults: "نتائج البحث",
     noResults: "لم يتم العثور على عناصر",
+    viewAll: "عرض جميع العناصر",
+    allItems: "جميع العناصر",
     footer: "© 2026 E22 كافيه. جميع الحقوق محفوظة."
 };
