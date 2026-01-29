@@ -843,64 +843,54 @@ html[dir="rtl"] .search-clear {
 }
 
 .menu-categories {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 16px;
     background-color: transparent;
     border: none;
     border-radius: 16px;
     overflow: visible;
-    max-width: 650px;
+    max-width: 980px;
     margin: 0 auto;
     padding: 0;
 }
 
 .menu-item {
     display: flex;
+    flex-direction: column;
     align-items: center;
-    gap: 18px;
-    padding: 22px 28px;
+    gap: 12px;
+    padding: 18px;
     text-decoration: none;
     color: var(--text-dark);
     background-color: var(--white);
     border: 1px solid var(--border-color);
-    border-radius: 12px;
-    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    border-radius: 16px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
     cursor: pointer;
     position: relative;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.06);
     will-change: transform;
+    overflow: hidden;
 }
 
 .menu-item::before {
     content: '';
     position: absolute;
-    left: 0;
-    top: 50%;
-    transform: translateY(-50%);
-    width: 0;
-    height: 60%;
-    background: linear-gradient(135deg, var(--primary-blue) 0%, var(--blue-light) 100%);
-    border-radius: 0 4px 4px 0;
-    transition: width 0.3s ease;
-}
-
-html[dir="rtl"] .menu-item::before {
-    left: auto;
-    right: 0;
-    border-radius: 4px 0 0 4px;
-}
-
-.menu-item:hover::before {
-    width: 5px;
+    inset: 0;
+    background: radial-gradient(120px 120px at 50% 0%, rgba(33, 66, 148, 0.08), transparent 70%);
+    opacity: 0;
+    transition: opacity 0.2s ease;
 }
 
 .menu-item:hover {
-    background: linear-gradient(135deg, var(--blue-lighter) 0%, rgba(232, 236, 245, 0.5) 100%);
-    color: var(--primary-blue);
-    transform: translateY(-2px);
-    box-shadow: 0 6px 20px rgba(33, 66, 148, 0.15);
-    border-color: var(--primary-blue);
+    transform: translateY(-3px);
+    box-shadow: 0 12px 24px rgba(33, 66, 148, 0.15);
+    border-color: rgba(33, 66, 148, 0.4);
+}
+
+.menu-item:hover::before {
+    opacity: 1;
 }
 
 html[dir="rtl"] .menu-item:hover {
@@ -916,30 +906,84 @@ html[dir="rtl"] .menu-item:hover {
     transition: transform 0.3s ease, opacity 0.3s ease;
 }
 
+.menu-category-media {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+}
+
+.menu-category-image {
+    width: 84px;
+    height: 84px;
+    border-radius: 20px;
+    object-fit: cover;
+    display: block;
+    border: 1px solid rgba(33, 66, 148, 0.12);
+    background: #f5f7fb;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.menu-category-media .menu-icon {
+    width: 64px;
+    height: 64px;
+}
+
 .menu-item:hover .menu-icon {
     transform: scale(1.1) rotate(2deg);
 }
 
-.menu-text {
-    font-size: 1rem;
-    flex: 1;
+.menu-item:hover .menu-category-image {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 20px rgba(33, 66, 148, 0.18);
+}
+
+.menu-category-meta {
+    width: 100%;
     display: flex;
     align-items: center;
-    justify-content: space-between;
+    justify-content: center;
     gap: 8px;
 }
 
-.item-count {
-    background-color: var(--white);
-    color: var(--primary-blue);
-    font-size: 0.75rem;
+.menu-text {
+    font-size: 1rem;
     font-weight: 600;
-    padding: 4px 8px;
-    border-radius: 12px;
-    min-width: 24px;
     text-align: center;
-    line-height: 1.2;
-    border: 1.5px solid var(--primary-blue);
+    padding: 4px 0;
+}
+
+.item-count {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--primary-blue);
+    opacity: 0.8;
+}
+
+@media (max-width: 768px) {
+    .menu-categories {
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    }
+    .menu-category-image {
+        width: 72px;
+        height: 72px;
+    }
+}
+
+@media (max-width: 480px) {
+    .menu-categories {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .menu-item {
+        padding: 14px;
+    }
+    .menu-category-image {
+        width: 64px;
+        height: 64px;
+        border-radius: 16px;
+    }
+    .item-count {
+        font-size: 0.8rem;
+    }
 }
 
 /* Footer */

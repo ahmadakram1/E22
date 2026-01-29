@@ -9,7 +9,7 @@ const translations = {
 
 // Menu items data with images, descriptions, and AED prices
 // Prices converted to AED (approximate conversion)
-const menuData = {
+let menuData = {
     'coffee-bottle': [
         { name: 'White Cold Brew', nameAr: 'وايت كولد بريو', price: '130 AED', description: 'Creamy cold brew with milk, smooth and refreshing', descriptionAr: 'قهوة باردة كريمية مع الحليب ومنعشة', image: 'images/coffee-bottle/WhiteColdBrewBottle.png' },
         { name: 'Cold Brew', nameAr: 'كولد بريو', price: '120 AED', description: 'Smooth cold brew coffee, steeped for maximum flavor', descriptionAr: 'قهوة باردة، منقوعة لأقصى نكهة', image: 'images/coffee-bottle/ColdBrewBottle.png' },
@@ -565,7 +565,62 @@ const menuData = {
 
 };
 
-// Category titles mapping
+const siteBasePath = '/e22/';
+const imageBasePath = 'uploads/items/';
+const fallbackImage = `${siteBasePath}images/NoImage.png`;
+
+function normalizeImagePath(path) {
+    if (!path) return '';
+    if (path.startsWith('images/')) {
+        return siteBasePath + imageBasePath + path.slice('images/'.length);
+    }
+    if (!path.includes('/')) {
+        return siteBasePath + 'uploads/items/' + path;
+    }
+    if (path.startsWith('uploads/')) {
+        return siteBasePath + path;
+    }
+    if (path.startsWith('/uploads/')) {
+        return siteBasePath + path.replace(/^\/+/, '');
+    }
+    return path;
+}
+
+function normalizeCategoryImagePath(path) {
+    if (!path) return '';
+    if (!path.includes('/')) {
+        return siteBasePath + 'uploads/categories/' + path;
+    }
+    if (path.startsWith('/uploads/')) {
+        return siteBasePath + path.replace(/^\/+/, '');
+    }
+    if (path.startsWith('uploads/')) {
+        return siteBasePath + path;
+    }
+    if (path.startsWith('images/')) {
+        return siteBasePath + 'uploads/categories/' + path.slice('images/'.length);
+    }
+    return path;
+}
+
+function normalizeMenuImagePaths() {
+    Object.keys(menuData).forEach(category => {
+        menuData[category].forEach(item => {
+            item.image = normalizeImagePath(item.image);
+        });
+    });
+}
+
+normalizeMenuImagePaths();
+
+let categoriesData = [];
+let categoryNameMap = { en: {}, ar: {} };
+const apiEndpoints = {
+    categories: 'api/categories.php',
+    items: 'api/items.php'
+};
+
+// Category titles mapping (fallback for legacy keys)
 const categoryTitles = {
     en: {
         'coffee-bottle': 'Coffee Bottle',
@@ -594,6 +649,160 @@ const categoryTitles = {
         'filter-coffee': 'قهوة مُفلترة'
     }
 };
+
+function getCategoryTitle(categoryKey) {
+    if (categoryNameMap[currentLang] && categoryNameMap[currentLang][categoryKey]) {
+        return categoryNameMap[currentLang][categoryKey];
+    }
+    if (categoryTitles[currentLang] && categoryTitles[currentLang][categoryKey]) {
+        return categoryTitles[currentLang][categoryKey];
+    }
+    return categoryKey;
+}
+
+function getItemName(item) {
+    if (currentLang === 'ar') {
+        return item.nameAr || item.name || '';
+    }
+    return item.name || item.nameAr || '';
+}
+
+function normalizeCategoryKey(value) {
+    return String(value);
+}
+
+function formatPrice(value) {
+    if (value === null || value === undefined || value === '') {
+        return '';
+    }
+    const numeric = Number(value);
+    if (Number.isFinite(numeric)) {
+        return `${numeric.toFixed(2)} AED`;
+    }
+    return String(value).trim();
+}
+
+function buildCategoryFallbacksFromMenuData() {
+    const keys = Object.keys(menuData);
+    categoriesData = keys.map(key => ({
+        key,
+        name: categoryTitles.en[key] || key,
+        nameAr: categoryTitles.ar[key] || categoryTitles.en[key] || key,
+        image: ''
+    }));
+    categoryNameMap = { en: {}, ar: {} };
+    categoriesData.forEach(category => {
+        categoryNameMap.en[category.key] = category.name;
+        categoryNameMap.ar[category.key] = category.nameAr;
+    });
+}
+
+async function loadMenuData() {
+    try {
+        const [categoriesResponse, itemsResponse] = await Promise.all([
+            fetch(apiEndpoints.categories, { headers: { 'Accept': 'application/json' } }),
+            fetch(apiEndpoints.items, { headers: { 'Accept': 'application/json' } })
+        ]);
+
+        if (!categoriesResponse.ok || !itemsResponse.ok) {
+            throw new Error('Failed to fetch menu data');
+        }
+
+        const categories = await categoriesResponse.json();
+        const items = await itemsResponse.json();
+
+        if (!Array.isArray(categories) || !Array.isArray(items)) {
+            throw new Error('Invalid menu data response');
+        }
+
+        categoriesData = categories.map(category => ({
+            key: normalizeCategoryKey(category.id ?? category.key ?? category.slug ?? category.name),
+            name: category.name || category.title || 'Category',
+            nameAr: category.name_ar || category.nameAr || category.name || category.title || 'Category',
+            image: normalizeCategoryImagePath(category.image || '')
+        }));
+
+        categoryNameMap = { en: {}, ar: {} };
+        categoriesData.forEach(category => {
+            categoryNameMap.en[category.key] = category.name;
+            categoryNameMap.ar[category.key] = category.nameAr;
+        });
+
+        const grouped = {};
+        categoriesData.forEach(category => {
+            grouped[category.key] = [];
+        });
+
+        items.forEach(item => {
+            const categoryKey = normalizeCategoryKey(item.category_id ?? item.categoryId ?? item.category ?? item.category_key);
+            if (!grouped[categoryKey]) {
+                grouped[categoryKey] = [];
+            }
+            const priceValue = Number(item.price);
+            grouped[categoryKey].push({
+                id: item.id,
+                name: item.name || '',
+                nameAr: item.name_ar || item.nameAr || '',
+                price: formatPrice(item.price),
+                priceValue: Number.isFinite(priceValue) ? priceValue : undefined,
+                description: item.description || '',
+                descriptionAr: item.description_ar || item.descriptionAr || '',
+                image: normalizeImagePath(item.image || '')
+            });
+        });
+
+        if (Object.keys(grouped).length > 0) {
+            menuData = grouped;
+        } else {
+            buildCategoryFallbacksFromMenuData();
+        }
+    } catch (error) {
+        console.warn('Menu API unavailable, using fallback data.', error);
+        buildCategoryFallbacksFromMenuData();
+    }
+}
+
+function renderCategoriesNav() {
+    const menuCategories = document.getElementById('menuCategories');
+    if (!menuCategories) return;
+
+    const categoriesToRender = categoriesData.length > 0
+        ? categoriesData
+        : Object.keys(menuData).map(key => ({
+            key,
+            name: categoryTitles.en[key] || key,
+            nameAr: categoryTitles.ar[key] || categoryTitles.en[key] || key,
+            image: ''
+        }));
+
+    if (categoriesData.length === 0) {
+        categoriesData = categoriesToRender;
+    }
+
+    menuCategories.innerHTML = '';
+    categoriesToRender.forEach(category => {
+        const link = document.createElement('a');
+        link.href = '#';
+        link.className = 'menu-item';
+        link.setAttribute('data-category', category.key);
+
+        const label = currentLang === 'ar' ? category.nameAr : category.name;
+        const categoryImage = category.image
+            ? `<img class="menu-category-image" src="${category.image}" alt="${label}" onerror="this.onerror=null;this.src='${fallbackImage}'">`
+            : `<img class="menu-category-image" src="${fallbackImage}" alt="${label}">`;
+        link.innerHTML = `
+            <div class="menu-category-media">
+                ${categoryImage}
+            </div>
+            <div class="menu-category-meta">
+                <span class="menu-text">${label}</span>
+                <span class="item-count">0</span>
+            </div>
+        `;
+
+        menuCategories.appendChild(link);
+    });
+}
 
 // Get DOM elements
 const modal = document.getElementById('itemModal');
@@ -680,33 +889,12 @@ function updateMenuItemsText() {
     document.querySelectorAll('.menu-item').forEach(item => {
         const category = item.getAttribute('data-category');
         const textElement = item.querySelector('.menu-text');
-        const key = category.replace('-', '').replace('milkshake', 'milkshake').replace('mojito', 'mojito');
-
-        let translationKey = '';
-        switch (category) {
-            case 'coffee-bottle': translationKey = 'coffeeBottle'; break;
-            case 'other': translationKey = 'other'; break;
-            case 'desert': translationKey = 'desert'; break;
-            case 'milkshake-mojito': translationKey = 'milkshakeMojito'; break;
-            case 'ice-cream': translationKey = 'iceCream'; break;
-            case 'breakfast': translationKey = 'breakfast'; break;
-            case 'special': translationKey = 'special'; break;
-            case 'hot-coffee': translationKey = 'hotCoffee'; break;
-            case 'cold-coffee': translationKey = 'coldCoffee'; break;
-            case 'black-coffee': translationKey = 'blackCoffee'; break;
-            case 'filter-coffee': translationKey = 'filterCoffee'; break;
-        }
-
-        if (translations[currentLang] && translations[currentLang][translationKey]) {
-            const itemCount = getCategoryItemCount(category);
-            // Update text and count
-            const countSpan = textElement.querySelector('.item-count');
-            if (countSpan) {
-                textElement.innerHTML = translations[currentLang][translationKey] + '<span class="item-count">' + itemCount + '</span>';
-            } else {
-                textElement.innerHTML = translations[currentLang][translationKey] + '<span class="item-count">' + itemCount + '</span>';
-            }
-        }
+        const countElement = item.querySelector('.item-count');
+        if (!textElement || !countElement) return;
+        const itemCount = getCategoryItemCount(category);
+        const label = getCategoryTitle(category);
+        textElement.textContent = label;
+        countElement.textContent = itemCount;
     });
 }
 
@@ -714,19 +902,9 @@ function updateMenuItemsText() {
 function initializeItemCounts() {
     document.querySelectorAll('.menu-item').forEach(item => {
         const category = item.getAttribute('data-category');
-        const textElement = item.querySelector('.menu-text');
-        if (textElement) {
-            const itemCount = getCategoryItemCount(category);
-            // Check if count span already exists
-            if (!textElement.querySelector('.item-count')) {
-                const countSpan = document.createElement('span');
-                countSpan.className = 'item-count';
-                countSpan.textContent = itemCount;
-                textElement.appendChild(countSpan);
-            } else {
-                textElement.querySelector('.item-count').textContent = itemCount;
-            }
-        }
+        const countElement = item.querySelector('.item-count');
+        if (!countElement) return;
+        countElement.textContent = getCategoryItemCount(category);
     });
 }
 
@@ -742,7 +920,7 @@ let menuItems = null;
 // Show modal function
 function showModal(category) {
     let items = menuData[category] || [];
-    const title = categoryTitles[currentLang][category] || category;
+    const title = getCategoryTitle(category);
 
     // Preload images for this category if not already loaded
     items.forEach(item => {
@@ -753,8 +931,8 @@ function showModal(category) {
 
     // Sort items alphabetically by name
     items = [...items].sort((a, b) => {
-        const nameA = currentLang === 'ar' ? a.nameAr : a.name;
-        const nameB = currentLang === 'ar' ? b.nameAr : b.name;
+        const nameA = currentLang === 'ar' ? (a.nameAr || a.name) : (a.name || a.nameAr);
+        const nameB = currentLang === 'ar' ? (b.nameAr || b.name) : (b.name || b.nameAr);
         return nameA.localeCompare(nameB);
     });
 
@@ -770,7 +948,7 @@ function showModal(category) {
             itemElement.className = 'item-row';
 
             // Get item name based on current language
-            const itemName = currentLang === 'ar' ? item.nameAr : item.name;
+            const itemName = getItemName(item);
 
             // Create image element if image exists
             let imageHTML;
@@ -778,7 +956,7 @@ function showModal(category) {
                 // Use cached image if available for instant display
                 const cachedImg = getImage(item.image);
                 const imgSrc = cachedImg ? cachedImg.src : item.image;
-                imageHTML = `<img src="${imgSrc}" alt="${itemName}" class="item-image clickable-image ${cachedImg ? 'loaded' : 'loading'}" data-image-src="${item.image}" onerror="this.style.display='none'" onload="this.classList.add('loaded'); this.classList.remove('loading');">`;
+                imageHTML = `<img src="${imgSrc}" alt="${itemName}" class="item-image clickable-image ${cachedImg ? 'loaded' : 'loading'}" data-image-src="${item.image}" onerror="this.onerror=null;this.src='${fallbackImage}'" onload="this.classList.add('loaded'); this.classList.remove('loading');">`;
             } else {
                 imageHTML = '<div class="item-image-placeholder"></div>';
             }
@@ -939,8 +1117,8 @@ function showSearchResults(query) {
     } else {
         // Sort results alphabetically
         results.sort((a, b) => {
-            const nameA = currentLang === 'ar' ? a.nameAr : a.name;
-            const nameB = currentLang === 'ar' ? b.nameAr : b.name;
+            const nameA = currentLang === 'ar' ? (a.nameAr || a.name) : (a.name || a.nameAr);
+            const nameB = currentLang === 'ar' ? (b.nameAr || b.name) : (b.name || b.nameAr);
             return nameA.localeCompare(nameB, currentLang);
         });
 
@@ -948,15 +1126,15 @@ function showSearchResults(query) {
             const itemElement = document.createElement('div');
             itemElement.className = 'item-row';
 
-            const itemName = currentLang === 'ar' ? item.nameAr : item.name;
-            const categoryName = categoryTitles[currentLang][item.category] || item.category;
+            const itemName = getItemName(item);
+            const categoryName = getCategoryTitle(item.category);
 
             let imageHTML;
             if (item.image) {
                 // Use cached image if available for instant display
                 const cachedImg = getImage(item.image);
                 const imgSrc = cachedImg ? cachedImg.src : item.image;
-                imageHTML = `<img src="${imgSrc}" alt="${itemName}" class="item-image clickable-image ${cachedImg ? 'loaded' : 'loading'}" data-image-src="${item.image}" onerror="this.onerror=null;this.src='images/placeholder.png';" onload="this.classList.add('loaded'); this.classList.remove('loading');">`;
+                imageHTML = `<img src="${imgSrc}" alt="${itemName}" class="item-image clickable-image ${cachedImg ? 'loaded' : 'loading'}" data-image-src="${item.image}" onerror="this.onerror=null;this.src='${fallbackImage}'" onload="this.classList.add('loaded'); this.classList.remove('loading');">`;
             } else {
                 imageHTML = '<div class="item-image-placeholder"></div>';
             }
@@ -1230,16 +1408,29 @@ function getAllItems() {
 
 // Extract price number from price string (e.g., "32.00 AED" -> 32.00)
 function extractPrice(priceString) {
+    if (typeof priceString === 'number') {
+        return priceString;
+    }
+    if (typeof priceString !== 'string') {
+        return 0;
+    }
     const match = priceString.match(/(\d+\.?\d*)/);
     return match ? parseFloat(match[1]) : 0;
+}
+
+function getItemPriceValue(item) {
+    if (typeof item.priceValue === 'number') {
+        return item.priceValue;
+    }
+    return extractPrice(item.price);
 }
 
 // Sort items by price
 function sortItemsByPrice(items, order) {
     const sorted = [...items];
     sorted.sort((a, b) => {
-        const priceA = extractPrice(a.price);
-        const priceB = extractPrice(b.price);
+        const priceA = getItemPriceValue(a);
+        const priceB = getItemPriceValue(b);
         if (order === 'high-to-low') {
             return priceB - priceA; // High to low
         } else {
@@ -1272,16 +1463,18 @@ function displayAllItemsInPage(items = null) {
         const itemBox = document.createElement('div');
         itemBox.className = 'all-items-item-box';
         
-        const itemName = currentLang === 'ar' ? item.nameAr : item.name;
-        const categoryName = categoryTitles[currentLang][item.category] || item.category;
+        const itemName = getItemName(item);
+        const categoryName = getCategoryTitle(item.category);
         const cachedImg = getImage(item.image);
         const imgSrc = cachedImg ? cachedImg.src : item.image;
+        const itemDescription = currentLang === 'ar' ? (item.descriptionAr || item.description) : (item.description || item.descriptionAr);
 
         itemBox.innerHTML = `
-            ${item.image ? `<img src="${imgSrc}" alt="${itemName}" class="all-items-item-image" onerror="this.style.display='none'">` : ''}
+            ${item.image ? `<img src="${imgSrc}" alt="${itemName}" class="all-items-item-image" onerror="this.onerror=null;this.src='${fallbackImage}'">` : ''}
             <div class="all-items-item-category">${categoryName}</div>
             <div class="all-items-item-name">${itemName}</div>
             <div class="all-items-item-price">${item.price}</div>
+            ${itemDescription ? `<p class="item-description">${itemDescription}</p>` : ''}
         `;
 
         // Add click to open lightbox
@@ -1315,16 +1508,18 @@ function displayAllItems(items = null) {
             const itemBox = document.createElement('div');
             itemBox.className = 'view-all-item-box';
             
-            const itemName = currentLang === 'ar' ? item.nameAr : item.name;
-            const categoryName = categoryTitles[currentLang][item.category] || item.category;
+            const itemName = getItemName(item);
+            const categoryName = getCategoryTitle(item.category);
             const cachedImg = getImage(item.image);
             const imgSrc = cachedImg ? cachedImg.src : item.image;
+        const itemDescription = currentLang === 'ar' ? (item.descriptionAr || item.description) : (item.description || item.descriptionAr);
 
             itemBox.innerHTML = `
-                ${item.image ? `<img src="${imgSrc}" alt="${itemName}" class="view-all-item-image" onerror="this.style.display='none'">` : ''}
+                ${item.image ? `<img src="${imgSrc}" alt="${itemName}" class="view-all-item-image" onerror="this.onerror=null;this.src='${fallbackImage}'">` : ''}
                 <div class="view-all-item-category">${categoryName}</div>
                 <div class="view-all-item-name">${itemName}</div>
                 <div class="view-all-item-price">${item.price}</div>
+            ${itemDescription ? `<p class="item-description">${itemDescription}</p>` : ''}
             `;
 
             // Add click to open lightbox
@@ -1355,7 +1550,7 @@ function searchAllItems(query, target = 'modal') {
         allItems.forEach(item => {
             const nameEn = item.name.toLowerCase();
             const nameAr = item.nameAr ? item.nameAr.toLowerCase() : '';
-            const price = item.price.toLowerCase();
+            const price = String(item.price || '').toLowerCase();
             
             // Search by name or price
             if (nameEn.includes(searchTerm) ||
@@ -1461,10 +1656,12 @@ function closeViewAllModal() {
 }
 
 // Initialize on page load
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded', async () => {
     initLanguage();
-    
-    // Get all menu items after DOM is loaded
+    await loadMenuData();
+    renderCategoriesNav();
+
+    // Get all menu items after menu is rendered
     menuItems = document.querySelectorAll('.menu-item');
     
     // Initialize phone menu
@@ -1472,6 +1669,7 @@ document.addEventListener('DOMContentLoaded', () => {
     
     // Initialize item counts
     initializeItemCounts();
+    updateMenuItemsText();
     
     // Track touch events to distinguish between scroll and tap
     const touchData = new Map();
